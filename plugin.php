@@ -33,6 +33,13 @@ $myUpdateChecker = PucFactory::buildUpdateChecker(
 $myUpdateChecker->setBranch('main');
 $myUpdateChecker->getVcsApi()->enableReleaseAssets();
 
+// Rules added by tweaks (Share Preview links, CPTs) were rebuilt on init of
+// this request, so flushing would write them back. Dropping the stored rules
+// makes WordPress rebuild them without the toolkit on the next request.
+register_deactivation_hook(__FILE__, static function () {
+    delete_option('rewrite_rules');
+});
+
 add_action('plugins_loaded', function () {
     // Renamed option keys must be in place before tweak files read them.
     DDWPTweaks\Migrations::run();

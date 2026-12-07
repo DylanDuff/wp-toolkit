@@ -78,6 +78,7 @@ class Tweak_Loader
         'experiments',
         'seo-schema',
         'ai-schema-abilities',
+        'share-preview',
     ];
 
     public function load_all()

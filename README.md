@@ -105,6 +105,7 @@ Detailed documentation is in [`docs/`](docs/):
 - [`zag-filters/`](docs/zag-filters/README.md): Zag Filters, the Zag.js query filter elements for Bricks folded in from the standalone plugin (drop-in replacement, filter impersonation, frontend, build). Per element: [select](docs/zag-filters/select.md), [sorting](docs/zag-filters/sorting.md), [smart search](docs/zag-filters/smart-search.md), [active filters](docs/zag-filters/active-filters.md), [group](docs/zag-filters/group.md)
 - [`acf-site-options.md`](docs/acf-site-options.md): Site Options (Branding & Extras) page, announcement bar timer mode and how it gates the bar
 - [`acf-shopify-products.md`](docs/acf-shopify-products.md): Shopify Product(s) ACF field types, Bricks loop tags, replacing the standalone plugin
+- [`share-preview.md`](docs/share-preview.md): Share Preview, expiring preview links for drafts folded in from the standalone plugin (migration, copy protection, page caching)
 
 ---
 

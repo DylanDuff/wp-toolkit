@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Modular WordPress admin plugin. Core concept: self-contained **tweaks** (PHP files in `inc/tweaks/`) that each define a settings form and a callback. The tweak loader wires everything together — no tweak touches the loader or UI code.
 
-Admin-only apart from the custom Bricks elements in `inc/elements/` and the Zag Filters module in `inc/zag-filters/`, which enqueue frontend JS/CSS (and vendored runtimes) on pages that render them.
+Admin-only apart from the custom Bricks elements in `inc/elements/` and the Zag Filters module in `inc/zag-filters/`, which enqueue frontend JS/CSS (and vendored runtimes) on pages that render them, and Share Preview (`inc/share-preview/`), which serves `/preview/*` links to drafts.
 
 **Slug:** `wp-toolkit` | **Namespace:** `DDWPTweaks` | **Admin URL:** `Tools → WP Toolkit`
 
@@ -228,6 +228,12 @@ SEO tab (moved out of Experimental in 1.5.19; option names unchanged). Per-post-
 
 ---
 
+## Share Preview (`inc/share-preview/`, `inc/tweaks/share-preview.php`)
+
+Expiring preview links for drafts, folded in from the standalone "Share Preview" plugin. Meta keys (`_share_preview_*`), the `sp` query var, hooks, the `share_preview` AJAX action and the `share-preview` handle are unchanged, so never rename them. The tweak idles while the plugin's global `Share_Preview` class exists, and migrates `share_preview_settings` once it is gone. All link meta writes go through `Share_Preview::write_meta()`: other writes of those keys are refused, which is what keeps copied posts from sharing a link. Tests: `php tests/share-preview/run.php`. See `docs/share-preview.md`.
+
+---
+
 ## Dependencies
 
 | Dependency | Required | Notes |
@@ -267,5 +273,6 @@ Markdown articles auto-discovered from the directory. `manifest.php` provides in
 | `zag-filters/` | Zag Filters elements: drop-in compatibility, filter impersonation, frontend, build; one file per element |
 | `acf-site-options.md` | Site Options page fields, announcement bar timer mode (schedule window, gating, caching) |
 | `acf-shopify-products.md` | Shopify Product(s) ACF field types, Storefront API client, Bricks loop tags, migration from the standalone plugin |
+| `share-preview.md` | Share Preview links for drafts: drop-in compatibility with the standalone plugin, settings migration, copy guard, page caching |
 
 Keep docs current when features change materially.

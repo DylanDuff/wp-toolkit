@@ -1,0 +1,17 @@
+.sp-box.is-busy { opacity: .6; }
+.sp-box .sp-url { font-family: monospace; font-size: 12px; }
+.sp-box .sp-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.sp-box .sp-status { color: #50575e; }
+.sp-box .sp-change summary { cursor: pointer; margin: 8px 0; }
+.sp-box .sp-danger { margin-top: 12px; }
+.sp-box .sp-error,
+.sp-links .sp-error { color: #50575e; border-left: 3px solid #dba617; padding-left: 8px; }
+.sp-box select, .sp-box input[type="date"] { max-width: 100%; }
+
+/* Shared previews list on the WP Toolkit settings page. */
+.sp-links-table { border: 0; box-shadow: none; }
+.sp-links-table th, .sp-links-table td { vertical-align: middle; }
+.sp-links-actions { white-space: nowrap; }
+.sp-links-actions a + button { margin-left: 8px; }
+.sp-links tr.is-busy { opacity: .6; }
+.sp-links-note, .sp-links .sp-error { margin: 12px 16px; }
