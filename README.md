@@ -106,6 +106,7 @@ Detailed documentation is in [`docs/`](docs/):
 - [`acf-site-options.md`](docs/acf-site-options.md): Site Options (Branding & Extras) page, announcement bar timer mode and how it gates the bar
 - [`acf-shopify-products.md`](docs/acf-shopify-products.md): Shopify Product(s) ACF field types, Bricks loop tags, replacing the standalone plugin
 - [`share-preview.md`](docs/share-preview.md): Share Preview, expiring preview links for drafts folded in from the standalone plugin (migration, copy protection, page caching)
+- [`post-type-switcher.md`](docs/post-type-switcher.md): Post Type Switcher, change a post's type from the classic and block editors, quick edit and bulk edit (permissions, what a switch keeps, compatibility with JJJ's plugin)
 
 ---
 
