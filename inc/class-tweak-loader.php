@@ -79,6 +79,7 @@ class Tweak_Loader
         'seo-schema',
         'ai-schema-abilities',
         'share-preview',
+        'post-type-switcher',
     ];
 
     public function load_all()

@@ -234,6 +234,12 @@ Expiring preview links for drafts, folded in from the standalone "Share Preview"
 
 ---
 
+## Post Type Switcher (`inc/post-type-switcher/`, `inc/tweaks/post-type-switcher.php`)
+
+Change a post's type from the classic editor, block editor, quick edit and bulk edit, inspired by JJJ's Post Type Switcher. Every UI goes through `Post_Type_Switcher::switch_type()`, which checks `targets_for()` (edit the post, publish both types, both enabled). Meta keys `pts_original_type` / `pts_previous_type` and the `post_type_after_switch` action are kept from the plugin, so never rename them. The tweak idles while the plugin's global `Post_Type_Switcher` class exists. See `docs/post-type-switcher.md`.
+
+---
+
 ## Dependencies
 
 | Dependency | Required | Notes |
@@ -274,5 +280,6 @@ Markdown articles auto-discovered from the directory. `manifest.php` provides in
 | `acf-site-options.md` | Site Options page fields, announcement bar timer mode (schedule window, gating, caching) |
 | `acf-shopify-products.md` | Shopify Product(s) ACF field types, Storefront API client, Bricks loop tags, migration from the standalone plugin |
 | `share-preview.md` | Share Preview links for drafts: drop-in compatibility with the standalone plugin, settings migration, copy guard, page caching |
+| `post-type-switcher.md` | Post Type Switcher: switch paths (editor, block editor, quick/bulk edit), permissions, what a switch keeps, compatibility with JJJ's plugin |
 
 Keep docs current when features change materially.
