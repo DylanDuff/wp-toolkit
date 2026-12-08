@@ -1,0 +1,60 @@
+/* Post Type Switcher. See docs/post-type-switcher.md. */
+
+/* Classic editor Publish box */
+#post-body .ddwpt-pts::before {
+	content: "\f109";
+	font: 400 20px/1 dashicons;
+	display: inline-block;
+	position: relative;
+	top: 0;
+	left: -1px;
+	padding: 0 2px 0 0;
+	color: #8c8f94;
+	vertical-align: top;
+	speak: never;
+	-webkit-font-smoothing: antialiased;
+}
+
+.ddwpt-pts-fields p {
+	margin: 8px 0 0;
+}
+
+.ddwpt-pts-fields .description {
+	margin-top: 4px;
+}
+
+/* Quick and bulk edit */
+.inline-edit-row .ddwpt-pts-inline .ddwpt-pts-select {
+	max-width: 100%;
+}
+
+/* Block editor Summary panel */
+.ddwpt-pts-row {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	justify-content: flex-start;
+	width: 100%;
+}
+
+.ddwpt-pts-row .editor-post-panel__row-label {
+	flex-shrink: 0;
+	width: 38%;
+}
+
+.ddwpt-pts-row .ddwpt-pts-toggle {
+	height: auto;
+	text-align: left;
+	white-space: normal;
+}
+
+.ddwpt-pts-dialog {
+	min-width: 240px;
+	padding: 8px;
+}
+
+.ddwpt-pts-busy {
+	display: flex;
+	align-items: center;
+	margin: 12px 0 0;
+}
