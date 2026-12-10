@@ -4,19 +4,28 @@ namespace DDWPTweaks\Tweaks;
 
 // ── Shared helpers ────────────────────────────────────────────────────────────
 
-function wpsr_get_reviews_array() {
+const WPSR_REVIEWS_LIMIT     = 12;
+const WPSR_REVIEWS_LIMIT_MAX = 100;
+
+// The loop source tag without braces: wpsr_reviews or wpsr_reviews:N, where
+// capture group 1 is the optional review count.
+const WPSR_REVIEWS_TAG = 'wpsr_reviews(?::(\d+))?';
+
+function wpsr_get_reviews_array( $limit = WPSR_REVIEWS_LIMIT ) {
     global $wpdb;
 
     $table = $wpdb->prefix . 'wpsr_reviews';
+    $limit = max( 1, min( WPSR_REVIEWS_LIMIT_MAX, (int) $limit ) );
 
-    $rows = $wpdb->get_results(
+    $rows = $wpdb->get_results( $wpdb->prepare(
         "SELECT reviewer_name, reviewer_url, reviewer_img, reviewer_text, review_time
          FROM {$table}
          WHERE rating = 5
            AND reviewer_text <> ''
          ORDER BY review_time DESC
-         LIMIT 12"
-    );
+         LIMIT %d",
+        $limit
+    ) );
 
     if ( empty( $rows ) ) {
         return [];
@@ -35,6 +44,16 @@ function wpsr_get_reviews_array() {
     }
 
     return $output;
+}
+
+/**
+ * Reviews as a JSON string for a Bricks Array loop source, which
+ * json_decode()s the tag's value. $match comes from WPSR_REVIEWS_TAG.
+ */
+function wpsr_get_reviews_json( array $match ) {
+    $limit = ! empty( $match[1] ) ? (int) $match[1] : WPSR_REVIEWS_LIMIT;
+
+    return wp_json_encode( wpsr_get_reviews_array( $limit ) );
 }
 
 function wpsr_get_loop_object_property( $name ) {
@@ -62,9 +81,12 @@ function wpsr_render_tags_in_content( $content, $post, $context = 'text' ) {
         return $content;
     }
 
-    if ( strpos( $content, '{wpsr_reviews}' ) !== false ) {
-        $value = wpsr_get_reviews_array();
-        return is_array( $value ) ? $value : str_replace( '{wpsr_reviews}', '', $content );
+    if ( strpos( $content, '{wpsr_reviews' ) !== false ) {
+        return preg_replace_callback(
+            '/\{' . WPSR_REVIEWS_TAG . '\}/',
+            __NAMESPACE__ . '\\wpsr_get_reviews_json',
+            $content
+        );
     }
 
     foreach ( wpsr_field_map() as $tag_name => $field ) {
@@ -102,7 +124,7 @@ return [
             'id'          => 'enabled',
             'type'        => 'checkbox',
             'label'       => 'Enable tweak',
-            'description' => 'Expose WP Social Ninja reviews as Bricks dynamic tags. Array loop source: {wpsr_reviews}. Per-field tags: {wpsr_reviewer_name}, {wpsr_reviewer_url}, {wpsr_reviewer_img}, {wpsr_reviewer_text}, {wpsr_review_time}.',
+            'description' => 'Expose WP Social Ninja reviews as Bricks dynamic tags. Array loop source: {wpsr_reviews} (12 newest 5-star reviews; {wpsr_reviews:3} sets the count, up to 100). Per-field tags: {wpsr_reviewer_name}, {wpsr_reviewer_url}, {wpsr_reviewer_img}, {wpsr_reviewer_text}, {wpsr_review_time}.',
         ],
     ],
 
@@ -138,8 +160,8 @@ return [
 
             $clean_tag = str_replace( [ '{', '}' ], '', $tag );
 
-            if ( $clean_tag === 'wpsr_reviews' ) {
-                return wpsr_get_reviews_array();
+            if ( preg_match( '/^' . WPSR_REVIEWS_TAG . '$/', $clean_tag, $match ) ) {
+                return wpsr_get_reviews_json( $match );
             }
 
             $field_map = wpsr_field_map();
@@ -163,10 +185,9 @@ return [
         }, 20, 3 );
 
         // ── Render tags inside content strings ────────────────────────────
-        // {wpsr_reviews} turns $content into an array (loop source contract), and
-        // WordPress passes that straight to whatever else hooks this filter next.
-        // Running at PHP_INT_MAX lets any other plugin's string-based tag
-        // replacement finish first, so it never receives our array.
+        // {wpsr_reviews} becomes a JSON string, which Bricks' Array query type
+        // json_decode()s into loop items. Running at PHP_INT_MAX lets other
+        // plugins' tag replacement finish before the JSON lands in $content.
         add_filter( 'bricks/dynamic_data/render_content', __NAMESPACE__ . '\\wpsr_render_tags_in_content', PHP_INT_MAX, 3 );
         add_filter( 'bricks/frontend/render_data',        __NAMESPACE__ . '\\wpsr_render_tags_in_content', PHP_INT_MAX, 2 );
 
