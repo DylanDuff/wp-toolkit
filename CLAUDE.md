@@ -272,7 +272,7 @@ Markdown articles auto-discovered from the directory. `manifest.php` provides in
 | `ai-abilities.md` | Registered AI abilities, MCP visibility gotchas, whitelist mechanism |
 | `seo-schema.md` | Structured Data tweak: template tokens, transforms, directives, editor, SEO plugin conflicts |
 | `fluent-forms-mirror.md` | Fluent Forms → `ff_form` CPT mirror for Bricks query loops and popups, sync triggers |
-| `bricks-builder-tweaks.md` | `Bricks_Tags` helper, extra dynamic tags, component property groups in Gutenberg, extra HTML tags |
+| `bricks-builder-tweaks.md` | `Bricks_Tags` helper, extra dynamic tags, WP Social Ninja review loop source, component property groups in Gutenberg, extra HTML tags |
 | `linked-author.md` | Team member as post author: filters, `{linked_author:field}` tag |
 | `settings-layout.md` | Settings page areas, sections, tweak layout keys, ability rows, nested pages, option key migrations |
 | `acf-admin-screens.md` | ACF tab error highlighting, tidier term edit screens and left tabs on term screens |

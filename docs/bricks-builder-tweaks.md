@@ -30,7 +30,21 @@ All of these guard on `defined('BRICKS_VERSION')`.
 - Filters run at priority 20, after Bricks' own tags.
 - A tag only matches `{name}` or `{name:args}`, where args contain no spaces or braces. Bricks filter syntax such as `@fallback` is not supported.
 
-`wpsr-bricks.php` predates the helper and wires its filters directly, because `{wpsr_reviews}` returns an array (a loop source) rather than a string.
+`wpsr-bricks.php` predates the helper and wires its filters directly, because `{wpsr_reviews}` is a loop source rather than a per-post string (see below).
+
+## WP Social Ninja Reviews (`wpsr-bricks.php`)
+
+Exposes 5-star WP Social Ninja reviews (non-empty text, newest first) to Bricks.
+
+| Tag | Output |
+|---|---|
+| `{wpsr_reviews}` | JSON array of the 12 newest reviews, for a loop's Array query type |
+| `{wpsr_reviews:3}` | Same, limited to 3 reviews (clamped to 1 to 100; `0` falls back to 12) |
+| `{wpsr_reviewer_name}`, `{wpsr_reviewer_url}`, `{wpsr_reviewer_img}`, `{wpsr_reviewer_text}`, `{wpsr_review_time}` | A key of the current loop item |
+
+Bricks' Array query type `json_decode()`s the source tag's value, so `{wpsr_reviews}` must return a JSON string from both `bricks/dynamic_data/render_tag` and `render_content`. Returning a PHP array (as before 1.7.2) makes the loop render no items. The Shopify products source does the same (`bricks_source_json()` in `inc/shopify/integration.php`).
+
+The legacy "WP Social Ninja Reviews" query type (`bricks/query/run`) hands Bricks the PHP array directly and always uses the default limit of 12.
 
 ## Extra Dynamic Tags (`bricks-dynamic-tags.php`)
 
