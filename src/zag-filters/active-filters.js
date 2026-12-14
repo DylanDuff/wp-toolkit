@@ -38,6 +38,10 @@ function collectChips(instance) {
 	const chips = new Map()
 
 	filterTargets(instance.config.queryId || undefined).forEach((target) => {
+		if (target.locked()) {
+			return
+		}
+
 		target.describe().forEach((chip) => {
 			const value = String(chip.value)
 			const key = [target.filter.targetQueryId, value, chip.label].join('\u0000')

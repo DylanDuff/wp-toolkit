@@ -444,8 +444,8 @@ class Keyword_Search {
 	/**
 	 * The page's elements, header and footer included.
 	 *
-	 * Same source Helpers::get_element_data() reads, minus its search for a
-	 * single ID. On a page load Database::$active_templates is resolved by then.
+	 * Query_Filters_Bridge::active_template_elements(). On a page load
+	 * Database::$active_templates is resolved by then.
 	 *
 	 * On a filter request it is only resolved from the posted postId, and an
 	 * archive (the OPH /team/ page) posts 0. The active templates then come back
@@ -460,16 +460,7 @@ class Keyword_Search {
 	private function page_elements( $query_id = '' ) {
 		if ( $this->elements === null ) {
 			$this->elements = [];
-
-			foreach ( [ 'header', 'content', 'footer' ] as $area ) {
-				$template_id = \Bricks\Database::$active_templates[ $area ] ?? 0;
-
-				if ( ! $template_id ) {
-					continue;
-				}
-
-				$this->add_elements( \Bricks\Database::get_data( $template_id, $area ) );
-			}
+			$this->add_elements( Query_Filters_Bridge::active_template_elements() ?? [] );
 		}
 
 		if ( $query_id !== '' && ! isset( $this->looked_up[ $query_id ] ) && ! $this->has_element( $query_id ) ) {

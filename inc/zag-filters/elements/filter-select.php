@@ -136,7 +136,7 @@ class Element_Zag_Filter_Select extends \Bricks\Filter_Element {
 				'NOT BETWEEN' => 'NOT BETWEEN',
 			];
 
-			$this->controls = array_merge( $this->controls, $filter_controls );
+			$this->controls = array_merge( $this->controls, $filter_controls, group_controls( $this->default_controls(), 'zagFilter' ) );
 		}
 
 		// Shared with zag-select: label, caption, icon, multi-select, counter
@@ -149,6 +149,18 @@ class Element_Zag_Filter_Select extends \Bricks\Filter_Element {
 				array_merge( shared_style_controls(), select_style_controls() ),
 				'zagStyle'
 			)
+		);
+	}
+
+	/**
+	 * Default value controls. See inc/zag-filters/defaults.php.
+	 *
+	 * The value is what the option carries, not its label: a term slug for a
+	 * taxonomy source, the stored value for a field.
+	 */
+	protected function default_controls() {
+		return default_value_controls(
+			esc_html__( 'Option value to start with: a term slug for a taxonomy source, the stored value for a field. Separate several with commas for a multi-select.', 'zag' )
 		);
 	}
 
@@ -254,6 +266,17 @@ class Element_Zag_Filter_Select extends \Bricks\Filter_Element {
 			$value = ( $value === '' || $value === null ) ? [] : [ $value ];
 		}
 
+		/**
+		 * The default, if Bricks did not pick it up from the query string.
+		 *
+		 * Filter_Defaults writes it into $_GET ahead of Bricks, so this is only a
+		 * fallback for the selected state. Never on a filter request, where an
+		 * empty value is the visitor clearing the filter.
+		 */
+		if ( $value === [] && ! Query_Filters_Bridge::is_filter_request() ) {
+			$value = default_values( $settings, $this->is_multiple() );
+		}
+
 		return array_map( 'strval', $value );
 	}
 
@@ -351,7 +374,17 @@ class Element_Zag_Filter_Select extends \Bricks\Filter_Element {
 			$source_slug = (string) ( $settings['customFieldKey'] ?? '' );
 		}
 
+		/**
+		 * What Reset returns to, and what "Require a selection" falls back on.
+		 *
+		 * @see src/zag-filters/bricks.js seedFilterInstance()
+		 */
+		$extra = [
+			'defaultValue' => default_values( $settings, $multiple ),
+			'required'     => requires_value( $settings, $multiple ),
+		];
+
 		// Shared with zag-select. See inc/zag-filters/select-shared.php.
-		render_zag_select( $this, $options, $current_value, $multiple, $this->input_name, $placeholder, $source_type, $source_slug );
+		render_zag_select( $this, $options, $current_value, $multiple, $this->input_name, $placeholder, $source_type, $source_slug, $extra );
 	}
 }

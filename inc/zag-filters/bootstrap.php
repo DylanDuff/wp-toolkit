@@ -24,10 +24,14 @@ require_once __DIR__ . '/element-map.php';
 require_once __DIR__ . '/style-controls.php';
 require_once __DIR__ . '/builder-preview.php';
 require_once __DIR__ . '/select-shared.php';
+require_once __DIR__ . '/defaults.php';
 require_once __DIR__ . '/query-filters-bridge.php';
 require_once __DIR__ . '/keyword-search.php';
 
 new Query_Filters_Bridge();
+
+// Reads the bridge's captured request to stay off filter requests.
+new Filter_Defaults();
 
 /**
  * Must follow the bridge: it reads the filter request the bridge captures.

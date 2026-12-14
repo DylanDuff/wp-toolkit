@@ -153,10 +153,14 @@ export function mountDatepicker(root) {
 	 * clear the date rather than error. Expose that shape, through the seed so a
 	 * filter Bricks only builds after mount gets it too.
 	 */
-	seedFilterInstance(root, config.value || '', '', (filter) => {
-		filter.datepicker = {
-			clear: () => api().clearValue(),
-			setDate: (value) => api().setValue(parseValue(value))
+	seedFilterInstance(root, {
+		value: config.value || '',
+		resetValue: '',
+		decorate: (filter) => {
+			filter.datepicker = {
+				clear: () => api().clearValue(),
+				setDate: (value) => api().setValue(parseValue(value))
+			}
 		}
 	})
 

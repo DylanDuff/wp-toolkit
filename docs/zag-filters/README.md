@@ -261,6 +261,8 @@ Key facts about Bricks' filter JS (`assets/js/filters.js`):
 - `bricksFiltersFn` registers instances by reading `element.value`, which is
   `undefined` on our wrapper `<div>`. We seed `currentValue` ourselves on mount,
   otherwise a filter restored from the URL registers as empty.
+- A filter's `originalValue` is what Bricks' Reset restores. We seed it with
+  the element's Default value, or empty. See `defaults.md`.
 - **The Bricks instance may not exist when we mount.** On a page served from
   FlyingPress' cache (the OPH home page) Bricks builds `filterInstances` after
   our elements have mounted, so a lookup at mount found nothing and every

@@ -20,6 +20,9 @@ Values are Bricks' own `<key>_<ORDER>` format: `title_ASC`, `date_DESC`,
 `selling_price_DESC`. The key may contain underscores; the direction is taken
 from the end.
 
+**Default value** starts the page sorted by one of those values instead of the
+query's own order, and Reset returns to it. See [defaults.md](defaults.md).
+
 ## How it relates to the select
 
 Bricks models sorting as an **action on `filter-select`/`filter-radio`**, not as
