@@ -205,6 +205,7 @@ namespace {
 	require $plugin . '/inc/zag-filters/element-map.php';
 
 	require $plugin . '/inc/zag-filters/query-filters-bridge.php';
+	require $plugin . '/inc/zag-filters/defaults.php';
 	require $plugin . '/inc/zag-filters/keyword-search.php';
 
 	// The element file expects the Bricks parent to exist, which it now does.
@@ -870,6 +871,48 @@ namespace {
 	$other = $keyword->apply( [ 'post_type' => 'post' ], [], 'elsewhere' );
 	check( 'archive request: unrelated loops untouched', isset( $other['s'] ), false );
 
+	$bridge_params->setValue( null, null );
+
+	// --- Default values ---------------------------------------------------
+	check( 'default: comma list trimmed, blanks dropped', \Zag\default_values( [ 'zagDefault' => ' a, b ,,c ' ], true ), [ 'a', 'b', 'c' ] );
+	check( 'default: a single select keeps the first', \Zag\default_values( [ 'zagDefault' => 'a,b' ], false ), [ 'a' ] );
+	check( 'default: none set', \Zag\default_values( [], true ), [] );
+	check( 'required: needs a default to mean anything', \Zag\requires_value( [ 'zagRequireValue' => true ], false ), false );
+	check( 'required: with a default', \Zag\requires_value( [ 'zagRequireValue' => true, 'zagDefault' => 'x' ], false ), true );
+	check( 'url key: nice name wins', \Zag\filter_url_key( 'abc123', [ 'filterNiceName' => 'topic' ] ), 'topic' );
+	check( 'url key: falls back to brx_<id>', \Zag\filter_url_key( 'abc123', [] ), 'brx_abc123' );
+
+	$default_elements = [
+		[ 'id' => 'sel001', 'name' => 'zag-filter-select', 'settings' => [ 'zagDefault' => 'news', 'filterNiceName' => 'topic' ] ],
+		[ 'id' => 'mul001', 'name' => 'zag-filter-select', 'settings' => [ 'zagDefault' => 'a,b', 'zagMultiple' => true ] ],
+		[ 'id' => 'srt001', 'name' => 'zag-sort', 'settings' => [ 'zagDefault' => 'title_ASC' ] ],
+		[ 'id' => 'non001', 'name' => 'zag-filter-select', 'settings' => [] ],
+		[ 'id' => 'txt001', 'name' => 'text-basic', 'settings' => [ 'zagDefault' => 'ignored' ] ],
+	];
+
+	check(
+		'page load: every defaulted filter gets its parameter',
+		\Zag\default_query_params( $default_elements, [] ),
+		[ 'topic' => 'news', 'brx_mul001' => [ 'a', 'b' ], 'brx_srt001' => 'title_ASC' ]
+	);
+
+	check(
+		'page load: a parameter already in the URL wins, even empty',
+		\Zag\default_query_params( $default_elements, [ 'topic' => 'events', 'brx_srt001' => '' ] ),
+		[ 'brx_mul001' => [ 'a', 'b' ] ]
+	);
+
+	// The selected state falls back to the default on a page load only.
+	$defaulted = new \Zag\Element_Zag_Filter_Select();
+	$defaulted->id = 'sel001';
+	$defaulted->settings = [ 'zagDefault' => 'news' ];
+	$current = new ReflectionMethod( $defaulted, 'get_current_value' );
+	$current->setAccessible( true );
+
+	check( 'render: page load shows the default', $current->invoke( $defaulted ), [ 'news' ] );
+
+	$bridge_params->setValue( null, [ 'selectedFilters' => [] ] );
+	check( 'render: a filter request that cleared it stays empty', $current->invoke( $defaulted ), [] );
 	$bridge_params->setValue( null, null );
 
 	echo "\n" . ( $failures ? "$failures FAILED\n" : "all checks passed\n" );

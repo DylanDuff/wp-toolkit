@@ -88,6 +88,17 @@ class Element_Zag_Sort extends Element_Zag_Filter_Select {
 		return 'filter-select';
 	}
 
+	/**
+	 * A sort is never empty, so only the default applies, written the way the
+	 * menu's values are: `<field>_<ORDER>`.
+	 */
+	protected function default_controls() {
+		return default_value_controls(
+			esc_html__( 'Sort option to start with, as field_ORDER: date_DESC, date_ASC, title_ASC, title_DESC, or a custom field key such as price_ASC.', 'zag' ),
+			false
+		);
+	}
+
 	public function set_controls() {
 		parent::set_controls();
 

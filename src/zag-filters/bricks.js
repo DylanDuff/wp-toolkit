@@ -111,8 +111,47 @@ const seeds = new WeakMap()
 
 function applySeed(filterInstance, seed) {
 	filterInstance.currentValue = seed.value
-	filterInstance.originalValue = seed.emptyValue
+	filterInstance.originalValue = seed.resetValue
 	seed.decorate?.(filterInstance)
+
+	/**
+	 * A default the server applied has to be in Bricks' selected filters too.
+	 *
+	 * Bricks fills that registry from the URL, and a default is not in the URL,
+	 * so the next request (another filter changing, pagination) would go out
+	 * without it and return unfiltered results under a select still showing it.
+	 */
+	if (toArray(seed.resetValue).length && toArray(seed.value).length) {
+		registerSelected(filterInstance)
+	}
+}
+
+/** Put a filter's current value in Bricks' selected filters, without fetching. */
+function registerSelected(filter) {
+	const queryId = filter.targetQueryId
+
+	if (!queryId || !window.bricksData?.queryLoopInstances?.[queryId]) {
+		return
+	}
+
+	window.bricksUtils?.updateSelectedFilters?.(queryId, filter)
+}
+
+/**
+ * The value a filter should take, given the one asked for.
+ *
+ * Only differs for "Require a selection": an empty value becomes the
+ * element's default, so nothing (chip removal, Clear all, a smart search
+ * releasing it) can leave the filter showing everything.
+ */
+function settledValue(filter, value) {
+	const seed = filter?.filterElement ? seeds.get(filter.filterElement) : null
+
+	if (seed?.required && !toArray(value).length) {
+		return seed.resetValue
+	}
+
+	return value
 }
 
 /**
@@ -122,14 +161,18 @@ function applySeed(filterInstance, seed) {
  * undefined on our wrapper div — so a filter restored from the URL would
  * otherwise register as empty and be dropped from the next request.
  *
+ * `resetValue` becomes the filter's originalValue, which is what Bricks' Reset
+ * puts back: empty, or the element's Default value. `required` makes an empty
+ * value fall back to it (settledValue()).
+ *
  * The seed is remembered per root because the Bricks filter may not exist yet.
  * `decorate` gets the filter object too, for anything else an element hangs on
  * it (the datepicker's reset shim).
  *
  * @see bindFilterInstance
  */
-export function seedFilterInstance(root, value, emptyValue, decorate) {
-	const seed = { value, emptyValue, decorate }
+export function seedFilterInstance(root, { value, resetValue, required = false, decorate }) {
+	const seed = { value, resetValue, required, decorate }
 
 	seeds.set(root, seed)
 
@@ -200,7 +243,9 @@ function bindFilterInstance(instance) {
 export function applyFilters(changes) {
 	const queryIds = new Set()
 
-	changes.forEach(({ filter, value }) => {
+	changes.forEach(({ filter, value: asked }) => {
+		const value = settledValue(filter, asked)
+
 		if (!filter || isSameValue(filter.currentValue, value)) {
 			return
 		}
@@ -318,6 +363,15 @@ export function filterTargets(queryId) {
 			/** Shape a list of option values the way this filter's type expects. */
 			shape: (values) => (instance.multiple ? values.map(String) : String(values[0] ?? '')),
 			repaint: (values) => instance.adapter.setValue(values),
+			/**
+			 * Holding the default a required filter can't be cleared from, so
+			 * there is nothing a chip could remove.
+			 */
+			locked: () => {
+				const fallback = settledValue(filter, [])
+
+				return toArray(fallback).length > 0 && isSameValue(fallback, filter.currentValue)
+			},
 			/** { value, label } per chip for whatever this filter currently holds. */
 			describe: () => instance.adapter.describe?.() || [],
 			/** The element's leading icon node, if it renders one. */
@@ -348,8 +402,11 @@ export function driveFilters(plan) {
 	 * first would invert the problem: applyFilters would see nothing changed and
 	 * skip the fetch entirely, leaving the UI ahead of the results. This is the
 	 * same ordering resync() depends on.
+	 *
+	 * Painted from what the filter now holds rather than what was asked for,
+	 * which differs when a required filter fell back to its default.
 	 */
-	plan.forEach(({ target, values }) => target.repaint(values))
+	plan.forEach(({ target, values }) => target.repaint(target.filter ? toArray(target.filter.currentValue) : values))
 
 	return fetched
 }
@@ -438,6 +495,8 @@ function reap() {
 
 /** Pull each live UI back in line with Bricks' filter state. */
 function resync() {
+	const restore = []
+
 	mounted.forEach((instance) => {
 		const filter = instance.filterInstance
 
@@ -445,10 +504,25 @@ function resync() {
 			return
 		}
 
+		// Emptied by something outside our code (browser back, a native element).
+		if (!isSameValue(settledValue(filter, filter.currentValue), filter.currentValue)) {
+			restore.push({ filter, value: filter.currentValue })
+		}
+
 		if (!isSameValue(filter.currentValue, instance.adapter.getValue())) {
 			instance.adapter.setValue(filter.currentValue)
 		}
 	})
+
+	/**
+	 * Re-apply required defaults after the repaint: applyFilters swaps the empty
+	 * value for the default, and the machine change it fires on the way back is
+	 * swallowed by its isSameValue guard.
+	 */
+	if (restore.length) {
+		applyFilters(restore)
+		restore.forEach(({ filter }) => mounted.get(filter.filterElement)?.adapter.setValue(filter.currentValue))
+	}
 }
 
 /**

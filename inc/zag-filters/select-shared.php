@@ -254,7 +254,8 @@ function render_zag_select( \Bricks\Element $element, array $options, array $cur
 		$multiple ? ' multiple' : ''
 	);
 
-	if ( ! $multiple ) {
+	// A required filter has no empty state to offer.
+	if ( ! $multiple && empty( $extra_config['required'] ) ) {
 		printf(
 			'<option value="" %s>%s</option>',
 			selected( $current_value === [] || $current_value === [ '' ], true, false ),

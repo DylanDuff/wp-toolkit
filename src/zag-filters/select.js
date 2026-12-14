@@ -1,7 +1,7 @@
 import { VanillaMachine, normalizeProps, spreadProps } from '@zag-js/vanilla'
 import * as select from '@zag-js/select'
 
-import { applyFilter, emitChange, insertControl, mounted, register, seedFilterInstance, toArray, updateCaption } from './bricks.js'
+import { applyFilter, emitChange, insertControl, isSameValue, mounted, register, seedFilterInstance, toArray, updateCaption } from './bricks.js'
 import { scheduleRelink } from './link.js'
 
 /**
@@ -26,7 +26,13 @@ export function mountSelect(root) {
 	const multiple = !!config.multiple
 	const initial = toArray(config.value)
 
-	seedFilterInstance(root, multiple ? initial : initial[0] || '', multiple ? [] : '')
+	const shape = (values) => (multiple ? values : values[0] || '')
+
+	seedFilterInstance(root, {
+		value: shape(initial),
+		resetValue: shape(toArray(config.defaultValue)),
+		required: !!config.required
+	})
 
 	/**
 	 * Values a linked sibling has ruled out (src/zag-filters/link.js). Read live by the
@@ -320,6 +326,13 @@ function onValueChange(root, details) {
 	})
 
 	applyFilter(instance, instance.multiple ? values.map(String) : String(values[0] || ''))
+
+	// A required filter put its default back: show it.
+	const filter = instance.filterInstance
+
+	if (filter && !isSameValue(filter.currentValue, values)) {
+		instance.adapter.setValue(filter.currentValue)
+	}
 }
 
 function syncNative(instance, values) {
