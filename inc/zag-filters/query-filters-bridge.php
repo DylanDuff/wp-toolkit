@@ -342,6 +342,41 @@ class Query_Filters_Bridge {
 		return $response;
 	}
 
+	/**
+	 * Every element of the page's active header, content and footer templates.
+	 *
+	 * The same source Helpers::get_element_data() reads, minus its search for a
+	 * single ID. Null until Bricks has resolved Database::$active_templates,
+	 * which callers running early must tell apart from a page with none.
+	 *
+	 * Elements nested inside a component instance are not walked.
+	 *
+	 * @return array|null
+	 */
+	public static function active_template_elements() {
+		if ( ! class_exists( '\Bricks\Database' ) || empty( \Bricks\Database::$active_templates ) ) {
+			return null;
+		}
+
+		$elements = [];
+
+		foreach ( [ 'header', 'content', 'footer' ] as $area ) {
+			$template_id = \Bricks\Database::$active_templates[ $area ] ?? 0;
+
+			if ( ! $template_id ) {
+				continue;
+			}
+
+			$area_elements = \Bricks\Database::get_data( $template_id, $area );
+
+			if ( is_array( $area_elements ) ) {
+				$elements = array_merge( $elements, $area_elements );
+			}
+		}
+
+		return $elements;
+	}
+
 	/** Whether this request is a Bricks filter round trip rather than a page load. */
 	public static function is_filter_request() {
 		return self::$rest_params !== null;
@@ -386,8 +421,7 @@ class Query_Filters_Bridge {
 		if ( is_array( $selected ) && isset( $selected[ $filter_id ] ) ) {
 			$raw = $selected[ $filter_id ];
 		} else {
-			$nice_name = $settings['filterNiceName'] ?? '';
-			$key       = $nice_name !== '' ? $nice_name : 'brx_' . $filter_id;
+			$key = filter_url_key( $filter_id, $settings );
 
 			if ( isset( $_GET[ $key ] ) ) {
 				$raw = wp_unslash( $_GET[ $key ] ); // phpcs:ignore WordPress.Security.NonceVerification
